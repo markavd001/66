@@ -33,6 +33,27 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 .arpa-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.status-chip{display:inline-flex;padding:5px 9px;border-radius:99px;border:1px solid #315b70;background:#0b2030;color:#91d9f4;font-size:10px;font-weight:800;letter-spacing:.08em}.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}.metric{background:#071724;border:1px solid #29485e;border-radius:11px;padding:9px}.metric b{display:block;color:#f0d49a;font-size:17px}.metric small{font-size:9px;color:#8da9bc}.step-box{border-left:2px solid #d9b777;padding:8px 11px;margin:8px 0;background:#0b1c2a;border-radius:0 10px 10px 0}.step-box b{color:#e9ce98}.target-actions{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
 @media(max-width:420px){.metric-grid{grid-template-columns:repeat(2,1fr)}.arpa-controls{grid-template-columns:1fr}}
 .connection{font:700 10px system-ui;letter-spacing:.04em;cursor:pointer;max-width:160px;white-space:normal;line-height:1.25;text-align:center}.connection.online{border-color:#2e8b70;color:#69e0ae;background:#09271f}.connection.offline{border-color:#4b657c;color:#a9c8dc;background:#0b1a28}.connection.no-network{border-color:#a56a45;color:#f0b27e;background:#2a1b12}
+
+/* 7.3 visual refinement — calm, minimal bridge-console layout */
+:root{--bg:#07111c;--panel:#0d1b29;--panel2:#112235;--line:#20384b;--txt:#edf4f8;--muted:#8fa5b5;--blue:#48a9d6;--cyan:#7bc9e8;--gold:#d7b779}
+body{background:linear-gradient(180deg,#0a1724 0%,#07111c 38%,#060e17 100%);letter-spacing:0}
+body:before{opacity:.045;background-size:56px 56px}
+.app{max-width:880px}
+.hero{border-radius:18px;padding:20px;background:linear-gradient(125deg,#102b40,#0b1b2a 75%);box-shadow:none}
+.hero:before{display:none}.hero:after{opacity:.22}
+.hero h1{font-size:25px;letter-spacing:-.025em}
+.tile,.card{background:#0d1a27;border:1px solid #1e3548;border-radius:14px;box-shadow:none}
+.tile{min-height:108px;padding:14px;transition:border-color .15s,background .15s}
+.tile:after{display:none}.tile:hover{background:#102235;border-color:#345a72}
+.ico{width:38px;height:38px;border-radius:11px;margin-bottom:10px;background:#10263a;border-color:#2b4a61;box-shadow:none}
+.btn{box-shadow:none;border-radius:10px;padding:10px 13px}
+.btn.primary{box-shadow:none}
+.field input,.field select{border-radius:10px;background:#081521;border-color:#294357}
+.result{box-shadow:none;border-radius:12px}
+.nav{box-shadow:0 -5px 18px #0004}
+.section-head{margin-top:21px}
+.page h2{font-size:21px}
+@media(max-width:390px){.hero h1{font-size:23px}.tile{min-height:100px}}
 </style></head><body><div class="app">
 <header class="top"><div class="brand"><div class="logo">⚓</div><div><b>NAV OFFICER</b><small>ПЛАНШЕТ СУДОВОДИТЕЛЯ • ONLINE / OFFLINE</small></div></div><button id="connectionMode" class="pill connection" type="button" onclick="cycleConnectionMode()" aria-label="Переключить режим онлайн и офлайн">● АВТО • ПРОВЕРКА</button></header>
 <main>
