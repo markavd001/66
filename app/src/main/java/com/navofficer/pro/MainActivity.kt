@@ -115,6 +115,12 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Android API")
     override fun onBackPressed() {
-        if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
+        if (!::web.isInitialized) {
+            super.onBackPressed()
+            return
+        }
+        web.evaluateJavascript("window.handleAndroidBack ? window.handleAndroidBack() : false") { handled ->
+            if (handled != "true") finish()
+        }
     }
 }
