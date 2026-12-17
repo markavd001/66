@@ -34,11 +34,11 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 @media(max-width:420px){.metric-grid{grid-template-columns:repeat(2,1fr)}.arpa-controls{grid-template-columns:1fr}}
 .connection{font:700 10px system-ui;letter-spacing:.04em;cursor:pointer;max-width:160px;white-space:normal;line-height:1.25;text-align:center}.connection.online{border-color:#2e8b70;color:#69e0ae;background:#09271f}.connection.offline{border-color:#4b657c;color:#a9c8dc;background:#0b1a28}.connection.no-network{border-color:#a56a45;color:#f0b27e;background:#2a1b12}
 </style></head><body><div class="app">
-<header class="top"><div class="brand"><div class="logo">⚓</div><div><b>NAV OFFICER</b><small>PRO • МОРСКОЙ ОФЛАЙН-КОМПЛЕКС</small></div></div><button id="connectionMode" class="pill connection" type="button" onclick="cycleConnectionMode()" aria-label="Переключить режим онлайн и офлайн">● АВТО • ПРОВЕРКА</button></header>
+<header class="top"><div class="brand"><div class="logo">⚓</div><div><b>NAV OFFICER</b><small>ПЛАНШЕТ СУДОВОДИТЕЛЯ • ONLINE / OFFLINE</small></div></div><button id="connectionMode" class="pill connection" type="button" onclick="cycleConnectionMode()" aria-label="Переключить режим онлайн и офлайн">● АВТО • ПРОВЕРКА</button></header>
 <main>
 <section id="home" class="page active">
 <div class="hero"><div class="eyebrow">МОСТИК • НАВИГАЦИЯ • ТАНКЕР</div><h1>Профессиональный помощник судоводителя</h1><p>Расчёты, тренажёры, справочник и подготовка к вахте — в одном офлайн-приложении.</p><div class="row"><button class="btn primary" onclick="openTool('compass')">Начать расчёт</button><button class="btn ghost" onclick="go('study')">Изучать теорию</button></div>
-<div class="stats"><div class="stat"><strong id="statDone">0</strong><span>тестов пройдено</span></div><div class="stat"><strong id="statBest">—</strong><span>лучший результат</span></div><div class="stat"><strong>100%</strong><span>офлайн режим</span></div></div></div>
+<div class="stats"><div class="stat"><strong id="statDone">0</strong><span>тестов пройдено</span></div><div class="stat"><strong id="statBest">—</strong><span>лучший результат</span></div><div class="stat"><strong>24/7</strong><span>основные функции без сети</span></div></div></div>
 <div class="section-head"><h2>Разделы</h2><small>Профессиональный набор</small></div>
 <div class="grid" id="proDashboard">
 <button class="tile" onclick="go('ship')"><div class="ico">🚢</div><b>Моё судно</b><span>Параметры, оборудование, профиль</span></button>
@@ -457,8 +457,10 @@ function radarMotion(){let oc=rad(num('rOwnC')),os=num('rOwnS'),b=rad(num('rBear
 function arpaAcquire(){arpaTrack.state='tracking';arpaTrack.trail=[];arpaTrack.last=Date.now();arpaTrack.start=Date.now();$('arpaStatus').textContent='TRACKING';drawRadar()}
 function arpaLose(){arpaTrack.state='lost';$('arpaStatus').textContent='LOST TARGET';drawRadar()}
 function arpaReset(){arpaTrack.trail=[];if(arpaTrack.state==='lost')arpaTrack.state='standby';$('arpaStatus').textContent=arpaTrack.state.toUpperCase();drawRadar()}
-function toggleRadarSweep(){arpaTrack.sweep=!arpaTrack.sweep;$('radarSweepBtn').textContent=arpaTrack.sweep?'Пауза обзора':'Resume sweep';drawRadar()}
-function drawRadar(){
+function toggleRadarSweep(){arpaTrack.sweep=!arpaTrack.sweep;$('radarSweepBtn').textContent=arpaTrack.sweep?'Пауза обзора':'Продолжить обзор';if(!arpaTrack.sweep&&radarFrameId!==null){cancelAnimationFrame(radarFrameId);radarFrameId=null}drawRadar()}
+let radarFrameId=null;
+function radarLoop(){radarFrameId=null;if(!arpaTrack.sweep||!$('arpa')?.classList.contains('active'))return;drawRadar(false);if(arpaTrack.sweep&&$('arpa')?.classList.contains('active'))radarFrameId=requestAnimationFrame(radarLoop)}
+function drawRadar(renderLoop=true){
  const c=$('radarCanvas');if(!c)return;const ctx=c.getContext('2d'),w=c.width,h=c.height,cx=w/2,cy=h/2,R=270;ctx.clearRect(0,0,w,h);ctx.fillStyle='#041522';ctx.fillRect(0,0,w,h);
  let grad=ctx.createRadialGradient(cx,cy,5,cx,cy,R);grad.addColorStop(0,'#0b2933');grad.addColorStop(1,'#03121c');ctx.fillStyle=grad;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.clip();
  ctx.strokeStyle='#1c6570';ctx.lineWidth=1;for(let r=54;r<=R;r+=54){ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke()}for(let a=0;a<360;a+=10){let q=rad(a);ctx.strokeStyle=a%30===0?'#286c76':'#16424e';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+R*Math.sin(q),cy-R*Math.cos(q));ctx.stroke()}
@@ -479,7 +481,7 @@ function drawRadar(){
  if(echo==='rain'){for(let i=0;i<90;i++){let a=(i*137.5)%360,r=(i*31)%R;ctx.fillStyle='#78b9b455';ctx.fillRect(cx+r*Math.sin(rad(a)),cy-r*Math.cos(rad(a)),2,2)}}
  ctx.restore();ctx.fillStyle='#a7c3d1';ctx.font='11px system-ui';ctx.fillText('RANGE 12 NM  •  '+(mode==='true'?'TRUE MOTION':'RELATIVE MOTION'),16,h-13);
  let tcpa=m.t*60-elapsedMin, safe=tcpa>0?'CPA ВПЕРЕДИ':'CPA ПРОЙДЕНА';let currentДистанция=Math.hypot(plotX-ownPlotX,plotY-ownPlotY),currentBearing=(Math.atan2(plotX-ownPlotX,plotY-ownPlotY)*180/Math.PI+360)%360;let status=arpaTrack.state==='tracking'?'ЦЕЛЬ СОПРОВОЖДАЕТСЯ':arpaTrack.state==='lost'?'ЦЕЛЬ ПОТЕРЯНА — НЕТ ОБНОВЛЕНИЯ':'ОЖИДАНИЕ — РУЧНАЯ ПРОКЛАДКА';$('radarInfo').innerHTML=`<div class="muted small">${status}</div><div class="metric-grid"><div class="metric"><b>${m.cpa.toFixed(2)} NM</b><small>CPA</small></div><div class="metric"><b>${tcpa.toFixed(1)} min</b><small>TCPA • ${safe}</small></div><div class="metric"><b>${m.rel.toFixed(2)} kn</b><small>RELATIVE SPEED</small></div></div><div class="small" style="margin-top:9px">Пеленг цели ${currentBearing.toFixed(1)}°T • Дистанция ${currentДистанция.toFixed(2)} NM<br>${vectorMode==='true'?'True':'Relative'} vector ${((Math.atan2(vx,vy)*180/Math.PI+360)%360).toFixed(1)}° / ${(vectorMode==='true'?m.ts:m.rel).toFixed(2)} kn • Точек следа ${arpaTrack.trail.length}<br>${arpaTrack.state==='lost'?'Сопровождение остановлено. Повторно захвати цель для продолжения.':'Расчёт по равномерному движению; подтверждай визуально и независимыми средствами.'}</div>`;
- if(arpaTrack.sweep&&$('arpa')?.classList.contains('active'))requestAnimationFrame(()=>{if(arpaTrack.sweep&&$('arpa')?.classList.contains('active'))drawRadar()});
+ if(renderLoop&&arpaTrack.sweep&&$('arpa')?.classList.contains('active')&&radarFrameId===null)radarFrameId=requestAnimationFrame(radarLoop);
 }
 function radarPreset(){ $('rBear').value=Math.round(Math.random()*359);$('rДистанция').value=(3+Math.random()*8).toFixed(1);$('rTarC').value=Math.round(Math.random()*359);$('rTarS').value=(5+Math.random()*18).toFixed(1);arpaReset();drawRadar()}
 
