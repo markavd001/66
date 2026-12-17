@@ -34,7 +34,16 @@ jobs:
           gradle-version: '8.9'
       - name: Validate clean shell
         run: |
-          node --check <(sed -n '/<script>/,/<\\/script>/p' app/src/main/assets/index.html | sed '1d;$d')
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('app/src/main/assets/index.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S | re.I)
+          if not scripts:
+              raise SystemExit('No embedded JavaScript found')
+          Path('/tmp/nav-officer-shell.js').write_text('\\n'.join(scripts), encoding='utf-8')
+          PY
+          node --check /tmp/nav-officer-shell.js
           node scripts/smoke-test.cjs
       - name: Build APK
         run: gradle --no-daemon clean assembleDebug
