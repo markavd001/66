@@ -144,6 +144,14 @@ assert(/Правый бортовой<\/b><small>Видно наблюдател
 element('lightAngle').value = '90';
 vm.runInContext("drawLights()", sandbox);
 assert(/Правый бортовой<\/b><small>Видно наблюдателю/.test(element('lightResults').innerHTML), 'starboard sector wrong');
+assert(element('lightResults').innerHTML.includes('Левый бортовой'), 'lights list was not rendered');
+assert(element('lightAngleLabel').textContent === '090°', 'light bearing label was not updated');
+assert(/РЕЗЕРВНЫЙ РЕЖИМ CANVAS/.test(element('glState').textContent), 'WebGL-unavailable fallback status missing');
+vm.runInContext("go('lights')", sandbox);
+assert(element('lights').classList.contains('active'), 'lights page navigation failed');
+vm.runInContext("go('home')", sandbox);
+assert(element('home').classList.contains('active'), 'return from lights page failed');
+
 
 // Offline theory navigation: every embedded topic must render and open a dedicated reader.
 vm.runInContext("renderStudy()", sandbox);
