@@ -145,5 +145,20 @@ element('lightAngle').value = '90';
 vm.runInContext("drawLights()", sandbox);
 assert(/Правый бортовой<\/b><small>Видно наблюдателю/.test(element('lightResults').innerHTML), 'starboard sector wrong');
 
+// Offline theory navigation: every embedded topic must render and open a dedicated reader.
+vm.runInContext("renderStudy()", sandbox);
+const theoryCount = vm.runInContext("topics.length", sandbox);
+assert(theoryCount >= 10, 'offline theory catalogue unexpectedly empty');
+assert((element('studyList').innerHTML.match(/onclick="showTopic\\(/g) || []).length === theoryCount, 'not every theory topic has an open action');
+vm.runInContext("showTopic(0)", sandbox);
+assert(!element('studyPanel').classList.contains('hidden'), 'theory reader did not open');
+assert(element('studyPanel').classList.contains('study-reader'), 'theory did not open in dedicated reader');
+assert(/COLREG/.test(element('studyPanel').innerHTML), 'first theory topic content missing');
+vm.runInContext("showTopic(topics.length-1)", sandbox);
+assert(/Anchoring and anchor watch/.test(element('studyPanel').innerHTML), 'last theory topic failed to open');
+vm.runInContext("renderStudy()", sandbox);
+assert(element('studyPanel').classList.contains('hidden'), 'theory reader did not return to topic list');
+assert(!element('studyList').classList.contains('hidden'), 'theory topic list did not return');
+
 assert(!/cargoMass|draftsurvey|draftcorr|bunker|ballast|ullage|грузовые операции/i.test(script), 'legacy cargo operation code remains');
 console.log('PASS: ' + allTools.length + ' forms, ' + calcTools.length + ' calculators, modal, ARPA, lights and validation checks.');
