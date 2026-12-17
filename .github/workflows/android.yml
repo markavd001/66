@@ -49,6 +49,7 @@ jobs:
           Path('/tmp/nav-officer-check.js').write_text('\n'.join(scripts), encoding='utf-8')
           PY
           node --check /tmp/nav-officer-check.js
+          node scripts/smoke-test.cjs
 
       - name: Build APK
         run: gradle --no-daemon clean assembleDebug
