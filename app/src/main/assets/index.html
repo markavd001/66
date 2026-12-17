@@ -62,7 +62,7 @@ body:before{opacity:.045;background-size:56px 56px}
 .tool-window-body{padding:14px 17px 28px;overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}.tool-window-foot{padding:10px 17px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #284357;background:#0b1926}
 body.tool-modal-open{overflow:hidden}.tool-window-body .field{margin:10px 0 14px}.tool-window-body .field input,.tool-window-body .field select{font-size:16px;min-height:48px}.tool-window-body .result{margin-bottom:8px}.tool-window-body .btn.primary.full{min-height:50px}
 @media(min-width:700px){.tool-modal{padding:4vh 18px}.tool-window{height:min(850px,92dvh);border-radius:18px}.tool-window-head{padding:20px 22px 14px}.tool-window-body{padding:18px 22px 30px}.tool-window-foot{padding:12px 22px}}
-</style></head><body><div class="app">
+\n/* Offline theory reader: opens as a dedicated full-screen page, not below the topic list. */\n.study-topic{display:block;width:100%;text-align:left;color:var(--txt);background:#0d1a27;border:1px solid #1e3548;border-radius:12px;margin:7px 0;padding:14px;cursor:pointer}.study-topic b{display:block}.study-topic small{display:block;margin-top:5px;color:var(--muted)}#studyPanel.study-reader{position:fixed;inset:0;z-index:40;margin:0;padding:calc(16px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:0;background:#071421;overflow-y:auto;overscroll-behavior:contain}#studyPanel.study-reader .study-reader-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px}#studyPanel.study-reader h2{font-size:23px;line-height:1.25;margin:0 0 18px;color:#e8ca91}#studyPanel.study-reader .study-reader-content{font-size:16px;line-height:1.8;white-space:normal}#studyPanel.study-reader .study-reader-content p{margin:0 0 18px}\n</style></head><body><div class="app">
 <header class="top"><div class="brand"><div class="logo">⚓</div><div><b>NAV OFFICER</b><small>ПЛАНШЕТ СУДОВОДИТЕЛЯ • ONLINE / OFFLINE</small></div></div><button id="connectionMode" class="pill connection" type="button" onclick="cycleConnectionMode()" aria-label="Переключить режим онлайн и офлайн">● АВТО • ПРОВЕРКА</button></header>
 <main>
 <section id="home" class="page active">
@@ -410,8 +410,21 @@ const topics=[
 ['ISPS Code','Уровни охраны 1, 2 и 3 отражают возрастающие уровни риска и защитных мер. Выполняй Ship Security Plan и указания SSO/PFSO.'],
 ['Anchoring and anchor watch','До постановки оцени глубины, грунт, погоду, течение, трафик, swing circle, длину цепи и готовность машины. На якорной вахте контролируй позицию, пеленги, ветер, цепь и дрейф.'],
 ];
-function renderStudy(){$('studyList').innerHTML=topics.map((t,i)=>`<div class="listitem" onclick="showTopic(${i})"><b>${t[0]}　›</b><small>Открыть учебный материал</small></div>`).join('');$('studyPanel').classList.add('hidden')}
-function showTopic(i){$('studyPanel').classList.remove('hidden');$('studyPanel').innerHTML=`<button class="back" onclick="renderStudy()">← К темам</button><h3>${topics[i][0]}</h3><p style="line-height:1.65">${topics[i][1]}</p><p class="small muted">Учебное резюме. Для практической работы сверяйся с актуальными правилами, судовыми процедурами и официальными публикациями.</p>`;window.scrollTo(0,0)}
+function renderStudy(){
+ const list=$('studyList'),panel=$('studyPanel');
+ if(!list||!panel)return;
+ list.innerHTML=topics.map((t,i)=>`<button type="button" class="listitem study-topic" onclick="showTopic(${i})"><b>${t[0]}　›</b><small>Открыть учебный материал</small></button>`).join('');
+ panel.classList.add('hidden');panel.classList.remove('study-reader');panel.innerHTML='';
+}
+function showTopic(i){
+ const panel=$('studyPanel'),list=$('studyList');
+ if(!panel||!Array.isArray(topics)||!Number.isInteger(Number(i))||!topics[Number(i)])return;
+ const topic=topics[Number(i)];
+ if(list)list.classList.add('hidden');
+ panel.classList.remove('hidden');panel.classList.add('study-reader');
+ panel.innerHTML=`<div class="study-reader-head"><button class="btn ghost" type="button" onclick="renderStudy()">← Все темы</button><span class="status-chip">ОФЛАЙН • ТЕОРИЯ</span></div><h2>${topic[0]}</h2><div class="study-reader-content"><p>${topic[1]}</p><p class="small muted">Учебное резюме. Для практической работы сверяйся с актуальными правилами, судовыми процедурами и официальными публикациями.</p></div>`;
+ window.scrollTo(0,0);
+}
 const questions=[
 ['nav','Что означает COG?',['Курс относительно грунта','Курс компаса','Истинный курс'],0,'Course Over Ground — фактическое направление движения относительно грунта.'],
 ['nav','Какова формула перехода Компасный → истинный при восточных поправках со знаком плюс?',['T = C + Dev + Var','T = C − Dev − Var','T = C + Var − Dev'],0,'Используем принятую здесь знаковую конвенцию: East positive, West negative.'],
