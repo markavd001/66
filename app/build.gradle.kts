@@ -11,8 +11,8 @@ android {
         applicationId = "com.navofficer.pro"
         minSdk = 23
         targetSdk = 35
-        versionCode = 11
-        versionName = "7.2.0"
+        versionCode = 12
+        versionName = "7.3.0"
     }
 
     compileOptions {
