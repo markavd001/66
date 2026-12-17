@@ -2,6 +2,8 @@ package com.navofficer.pro
 
 import android.app.Activity
 import android.os.Bundle
+import android.content.pm.PackageManager
+import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -16,6 +18,9 @@ import android.net.Uri
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
+    private var pendingGeoCallback: GeolocationPermissions.Callback? = null
+    private var pendingGeoOrigin: String? = null
+    private val locationRequestCode = 4107
 
     inner class NavBridge {
         @JavascriptInterface
@@ -62,7 +67,19 @@ class MainActivity : Activity() {
         web = WebView(this)
         web.setBackgroundColor(Color.rgb(5, 11, 19))
         web.webViewClient = WebViewClient()
-        web.webChromeClient = WebChromeClient()
+        web.settings.setGeolocationEnabled(true)
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+                val fine = checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                val coarse = checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                if (fine || coarse) callback.invoke(origin, true, false)
+                else {
+                    pendingGeoOrigin = origin
+                    pendingGeoCallback = callback
+                    requestPermissions(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION), locationRequestCode)
+                }
+            }
+        }
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.cacheMode = WebSettings.LOAD_DEFAULT
@@ -72,6 +89,19 @@ class MainActivity : Activity() {
         web.addJavascriptInterface(NavBridge(), "NavBridge")
         setContentView(web)
         web.loadUrl("file:///android_asset/index.html")
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == locationRequestCode) {
+            val granted = grantResults.any { it == PackageManager.PERMISSION_GRANTED }
+            pendingGeoCallback?.invoke(pendingGeoOrigin, granted, false)
+            pendingGeoCallback = null
+            pendingGeoOrigin = null
+            if (!granted && ::web.isInitialized) {
+                web.evaluateJavascript("document.getElementById('astroGpsStatus')?.textContent='Доступ к GPS не разрешён. Проверь разрешения Android.';", null)
+            }
+        }
     }
 
     override fun onResume() {
