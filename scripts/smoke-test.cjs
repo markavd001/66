@@ -157,7 +157,7 @@ assert(element('home').classList.contains('active'), 'return from lights page fa
 vm.runInContext("renderStudy()", sandbox);
 const theoryCount = vm.runInContext("topics.length", sandbox);
 assert(theoryCount >= 10, 'offline theory catalogue unexpectedly empty');
-assert((element('studyList').innerHTML.match(/onclick="showTopic\\(/g) || []).length === theoryCount, 'not every theory topic has an open action');
+assert(element('studyList').innerHTML.split('onclick="showTopic(').length - 1 === theoryCount, 'not every theory topic has an open action');
 vm.runInContext("showTopic(0)", sandbox);
 assert(!element('studyPanel').classList.contains('hidden'), 'theory reader did not open');
 assert(element('studyPanel').classList.contains('study-reader'), 'theory did not open in dedicated reader');
