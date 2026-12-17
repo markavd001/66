@@ -11,6 +11,8 @@ import android.graphics.Color
 import android.os.Build
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.content.Intent
+import android.net.Uri
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
@@ -18,6 +20,23 @@ class MainActivity : Activity() {
     inner class NavBridge {
         @JavascriptInterface
         fun isOnline(): Boolean = hasNetworkConnection()
+
+        @JavascriptInterface
+        fun openResource(id: String) {
+            val urls = mapOf(
+                "imo" to "https://www.imo.org/en/OurWork/Safety/Pages/Default.aspx",
+                "iho" to "https://iho.int/en/standards-and-specifications",
+                "nga" to "https://msi.nga.mil/",
+                "ukho" to "https://www.admiralty.co.uk/publications/publications-and-reference-guides/weekly-notices-to-mariners",
+                "iala" to "https://www.iala-aism.org/",
+                "noaa" to "https://www.nauticalcharts.noaa.gov/"
+            )
+            val url = urls[id] ?: return
+            runOnUiThread {
+                if (!hasNetworkConnection()) return@runOnUiThread
+                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) { }
+            }
+        }
     }
 
     @Suppress("DEPRECATION")
