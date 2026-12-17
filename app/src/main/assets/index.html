@@ -295,8 +295,8 @@ if(id==='wheelOver'){
  out(minutes.toFixed(2)+' min / '+totalM.toFixed(1)+' m',`Дистанция за поворот ${runM.toFixed(1)} m; добавленная поправка advance ${advance.toFixed(1)} m. Учебная оценка — реальный wheel-over определяй по манёвренным характеристикам судна.`);
 }
 if(id==='airDraft'){
- let air=num('mastHeight')-num('draftNow'),available=num('bridgeClear')-num('tideAir'),margin=available-air-num('airMargin');
- out(air.toFixed(2)+' m air draft',`Доступный габарит с учётом уровня воды: ${available.toFixed(2)} m. Запас после требуемого safety margin: ${margin.toFixed(2)} m. Проверь datum, squat/heel/list, tide and company clearance policy.`);
+ let air=num('mastHeight')-num('draftNow'),available=num('bridgeClear')-num('tideAir'),clearance=available-air,margin=clearance-num('airMargin'),status=margin>=0?'ЗАПАС ПО ВВЕДЁННЫМ ДАННЫМ СОБЛЮДЁН':'НЕГАТИВНЫЙ ЗАПАС — ПРОХОД НЕ ДОПУСКАТЬ';
+ out(status,`Air draft: ${air.toFixed(2)} m. Доступный габарит: ${available.toFixed(2)} m. Фактический расчётный зазор: ${clearance.toFixed(2)} m. Остаток после требуемого запаса: ${margin.toFixed(2)} m. Предварительная оценка: проверь datum, squat, heel/list, уровень воды и судовую clearance policy.`);
 }
 if(id==='windLoad'){
  let v=num('windVel'),area=num('areaWind'),cd=num('coefWind');
