@@ -209,6 +209,92 @@ if(id==='gc'){let p1=rad(num('latA')),p2=rad(num('latB')),dl=rad(num('lonB')-num
 if(id==='tide'){let f=num('elapsed')/num('duration');let hh=num('hLow')+(num('hHigh')-num('hLow'))*f;out(hh.toFixed(2)+' m','Linear interpolation fraction '+(f*100).toFixed(1)+'%. Use official tide tables/curves for navigation.')}
 if(id==='draftcorr'){let corrected=num('obsDraft')*num('obsDensity')/num('refDensity');out(corrected.toFixed(3)+' m','Simplified density correction. Confirm sign/convention and use approved hydrostatic data.')}
 if(id==='converter'){let v=num('val'),u=$('unit').value,k={nmkm:1.852,kmnm:1/1.852,ftm:.3048,mf:3.28084,ktms:.514444,mskt:1.94384}[u];out((v*k).toFixed(4),'Converted value')}
+if(id==='compassTable'){
+ let c1=((num('ctCourse')%360)+360)%360,c2=((num('ctCourse2')%360)+360)%360,q=((num('ctQuery')%360)+360)%360,d1=num('ctDev1'),d2=num('ctDev2');
+ let span=((c2-c1+540)%360)-180,offset=((q-c1+540)%360)-180;
+ if(Math.abs(span)<1e-9){out('Ошибка','Курсы для интерполяции не должны совпадать.');return}
+ let f=offset/span,dev=d1+(d2-d1)*f;
+ out(dev.toFixed(2)+'°',`Интерполяция девиации на курсе ${q.toFixed(1)}°; доля интервала ${(f*100).toFixed(1)}%. Проверь таблицу и не экстраполируй за её пределы.`);
+}
+if(id==='compassCompare'){
+ let trueFromMag=deg(rad(num('mag')+num('deviation2')+num('variation'))),gyro=((num('gyro')%360)+360)%360,diff=((gyro-trueFromMag+540)%360)-180;
+ out(Math.abs(diff).toFixed(2)+'°',`Расчётный истинный курс по магнитному компасу: ${trueFromMag.toFixed(2)}°T. Разность Gyro − True: ${diff.toFixed(2)}°. Это не заменяет официальную запись compass error.`);
+}
+if(id==='visibility'){
+ let h1=num('eyeHeight'),h2=num('lightHeight');
+ if(h1<0||h2<0){out('Ошибка','Высоты не могут быть отрицательными.');return}
+ let range=2.08*(Math.sqrt(h1)+Math.sqrt(h2));
+ out(range.toFixed(2)+' NM','Географическая дальность при стандартной рефракции. Фактическая видимость ограничивается метеоусловиями и номинальной дальностью огня.');
+}
+if(id==='bearing'){
+ let a=num('quadrant');if(a<0||a>90){out('Ошибка','Румбовый угол должен быть от 0° до 90°.');return}
+ let q=$('quad').value,b=q==='NE'?a:q==='SE'?180-a:q==='SW'?180+a:360-a;
+ out(deg(rad(b)).toFixed(1)+'°T','Круговой пеленг, отсчитываемый по часовой стрелке от севера.');
+}
+if(id==='tideWindow'){
+ let need=num('tDraft')+num('tUKC')+num('tБезопасность')-num('tDepth'),height=num('tHeight'),rate=num('tRate');
+ let delta=need-height;
+ if(delta<=0)out('Окно открыто',`Текущая высота прилива ${height.toFixed(2)} m; расчётный минимум ${need.toFixed(2)} m. Проверяй фактическую динамику уровня и UKC policy.`);
+ else if(rate>0)out((delta/rate).toFixed(2)+' h до минимума',`Требуется дополнительный подъём ${delta.toFixed(2)} m при введённой скорости ${rate.toFixed(2)} m/h. Линейная оценка.`);
+ else out('Окно закрыто',rate<0?'Уровень падает — требуемая высота не достигается при текущем тренде.':'Укажи ненулевую скорость изменения прилива.');
+}
+if(id==='wheelOver'){
+ let speed=num('woSpeed'),rot=num('woROT'),angle=Math.abs(num('woAngle')),advance=num('woAdvance');
+ if(speed<=0||rot<=0){out('Ошибка','Скорость и ROT должны быть больше нуля.');return}
+ let minutes=angle/rot,runNm=speed*minutes/60,runM=runNm*1852,totalM=runM+advance;
+ out(minutes.toFixed(2)+' min / '+totalM.toFixed(1)+' m',`Дистанция за поворот ${runM.toFixed(1)} m; добавленная поправка advance ${advance.toFixed(1)} m. Учебная оценка — реальный wheel-over определяй по манёвренным характеристикам судна.`);
+}
+if(id==='airDraft'){
+ let air=num('mastHeight')-num('draftNow'),available=num('bridgeClear')-num('tideAir'),margin=available-air-num('airMargin');
+ out(air.toFixed(2)+' m air draft',`Доступный габарит с учётом уровня воды: ${available.toFixed(2)} m. Запас после требуемого safety margin: ${margin.toFixed(2)} m. Проверь datum, squat/heel/list, tide and company clearance policy.`);
+}
+if(id==='windLoad'){
+ let v=num('windVel'),area=num('areaWind'),cd=num('coefWind');
+ if(v<0||area<0||cd<0){out('Ошибка','Скорость, площадь и коэффициент не могут быть отрицательными.');return}
+ let force=.613*v*v*cd*area/1000;
+ out(force.toFixed(2)+' kN','Оценка боковой аэродинамической силы: 0.613 × V² × Cd × A. Не учитывает порывы, shielding и точную аэродинамику.');
+}
+if(id==='cargoMass'){
+ let vol=num('cargoVol'),density=num('cargoDensity'),corr=num('cargoCorr');
+ if(vol<0||density<0||corr<=-100){out('Ошибка','Проверь объём, плотность и процентную поправку.');return}
+ let corrected=vol*(1+corr/100),mass=corrected*density;
+ out(mass.toFixed(2)+' t',`Скорректированный объём: ${corrected.toFixed(2)} m³. Масса = объём × плотность.`);
+}
+if(id==='fwa'){
+ let tpc=num('fwaTpc'),fwa=num('fwaValue'),density=num('fwaSal');
+ if(tpc<=0||fwa<0||density<0||density>1025){out('Ошибка','TPC должен быть > 0; плотность — в пределах 0–1025 kg/m³.');return}
+ let dwa=fwa*(1025-density)/25,tonnes=tpc*dwa/10;
+ out(dwa.toFixed(1)+' mm DWA',`Эквивалентная масса изменения осадки: ${tonnes.toFixed(2)} t при TPC ${tpc.toFixed(2)} t/cm. Формула применима как оценка для диапазона плотности; сверяйся с hydrostatic data.`);
+}
+if(id==='ullage'){
+ let area=num('tankArea'),height=num('tankHeight'),density=num('tankDensity');
+ if(area<0||height<0||density<0){out('Ошибка','Значения не могут быть отрицательными.');return}
+ let vol=area*height,mass=vol*density;
+ out(vol.toFixed(2)+' m³ / '+mass.toFixed(2)+' t','Условная прямоугольная геометрия. Не учитывает tank calibration tables, trim, list, temperature, VCF и free water.');
+}
+if(id==='noon'){
+ let dist=num('noonDist'),hours=num('noonHours'),fuel=num('noonFuel'),rob=num('noonROB');
+ if(hours<=0||fuel<0||rob<0){out('Ошибка','Время должно быть больше нуля; топливо не может быть отрицательным.');return}
+ let avg=dist/hours,dayFuel=fuel/hours*24,endurance=dayFuel>0?rob/dayFuel:Infinity;
+ out(avg.toFixed(2)+' kn average',`Расход: ${dayFuel.toFixed(2)} t/day. ROB: ${rob.toFixed(2)} t. Оценка автономности: ${Number.isFinite(endurance)?endurance.toFixed(1)+' days':'не определяется при нулевом расходе'}.`);
+}
+if(id==='sextant'){
+ let hs=num('sextAlt'),ie=num('sextIE'),dip=num('sextDip'),ref=num('sextRef'),ho=hs+(ie+dip+ref)/60;
+ if(hs<0||hs>90){out('Ошибка','Высота Hs должна быть от 0° до 90°.');return}
+ out(ho.toFixed(4)+'° Ho',`Hs ${hs.toFixed(4)}° + IE ${ie.toFixed(2)}′ + Dip ${dip.toFixed(2)}′ + refraction ${ref.toFixed(2)}′. Не включает SD, параллакс и другие применимые поправки.`);
+}
+if(id==='blind'){
+ let h1=num('blindHeight'),h2=num('blindTarget');
+ if(h1<0||h2<0){out('Ошибка','Высоты не могут быть отрицательными.');return}
+ out((2.08*(Math.sqrt(h1)+Math.sqrt(h2))).toFixed(2)+' NM','Приближённая географическая дальность видимости с учётом высоты глаза и цели.');
+}
+if(id==='anchorWatch'){
+ let chain=num('anchorChain'),depth=num('anchorDepth')+num('anchorDraft2'),loa=num('anchorLOA');
+ if(chain<=0||depth<0||loa<0||chain<depth){out('Ошибка','Проверь длину цепи и глубину: длина цепи должна быть не меньше вертикального участка.');return}
+ let horizontal=Math.sqrt(chain*chain-depth*depth),radius=horizontal+loa;
+ out(radius.toFixed(1)+' m estimated radius',`Горизонтальная проекция цепи: ${horizontal.toFixed(1)} m. Добавлена длина LOA ${loa.toFixed(1)} m для консервативной оценки радиуса циркуляции. Не заменяет оценку якорной стоянки.`);
+}
+
 }
 
 const originalCalc=calc;
