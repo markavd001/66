@@ -158,6 +158,7 @@ vm.runInContext("renderStudy()", sandbox);
 const theoryCount = vm.runInContext("topics.length", sandbox);
 assert(theoryCount >= 10, 'offline theory catalogue unexpectedly empty');
 assert(element('studyList').innerHTML.split('onclick="showTopic(').length - 1 === theoryCount, 'not every theory topic has an open action');
+assert(!element('studyList').classList.contains('hidden'), 'theory topic list must be visible when reader is closed');
 vm.runInContext("showTopic(0)", sandbox);
 assert(!element('studyPanel').classList.contains('hidden'), 'theory reader did not open');
 assert(element('studyPanel').classList.contains('study-reader'), 'theory did not open in dedicated reader');
@@ -167,6 +168,9 @@ assert(/Anchoring and anchor watch/.test(element('studyPanel').innerHTML), 'last
 vm.runInContext("renderStudy()", sandbox);
 assert(element('studyPanel').classList.contains('hidden'), 'theory reader did not return to topic list');
 assert(!element('studyList').classList.contains('hidden'), 'theory topic list did not return');
+vm.runInContext("showTopic(0);handleAndroidBack()", sandbox);
+assert(!element('studyPanel').classList.contains('study-reader'), 'Android back did not close theory reader');
+assert(!element('studyList').classList.contains('hidden'), 'Android back did not restore theory list');
 
 assert(!/cargoMass|draftsurvey|draftcorr|bunker|ballast|ullage|грузовые операции/i.test(script), 'legacy cargo operation code remains');
 console.log('PASS: ' + allTools.length + ' forms, ' + calcTools.length + ' calculators, modal, ARPA, lights and validation checks.');
