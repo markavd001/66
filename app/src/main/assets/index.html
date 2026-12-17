@@ -152,7 +152,25 @@ body.tool-modal-open{overflow:hidden}.tool-window-body .field{margin:10px 0 14px
 <nav class="nav"><div class="navin"><button class="active" data-page="home" onclick="go('home')"><i>⌂</i>Главная</button><button data-page="tools" onclick="go('tools')"><i>⌖</i>Расчёты</button><button data-page="study" onclick="go('study')"><i>▤</i>Теория</button><button data-page="arpa" onclick="go('arpa')"><i>◉</i>ARPA</button><button data-page="azimuth" onclick="go('azimuth')"><i>✣</i>Модули</button><button data-page="profile" onclick="go('profile')"><i>⚙</i>Профиль</button></div></nav>
 <script>
 const $=id=>document.getElementById(id), rad=d=>d*Math.PI/180, deg=r=>(r*180/Math.PI+360)%360, num=id=>parseFloat($(id).value)||0;
-function go(p){const target=$(p);if(!target){console.warn('NAV OFFICER: page not found',p);return}if(p!=='lights'&&lightAnimTimer){clearInterval(lightAnimTimer);lightAnimTimer=null;if($('lightAnim'))$('lightAnim').textContent='Запустить вращение'}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));target.classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(p==='tools')renderToolList();if(p==='study')renderStudy();if(p==='english')renderPhrases();if(p==='ship')loadVessel();if(p==='arpa')setTimeout(()=>{try{drawRadar()}catch(e){console.error('ARPA render',e)}},60);if(p==='azimuth')setTimeout(renderLog,30);if(p==='lights')setTimeout(()=>{try{drawLights()}catch(e){const s=$('glState');if(s)s.textContent='ОШИБКА ОТРИСОВКИ';console.error('Lights render',e)}},80);window.scrollTo(0,0)}
+function go(p){
+ const target=$(p);
+ if(!target){console.warn('NAV OFFICER: page not found',p);return false}
+ const modal=$('toolModal');
+ if(p!=='tools'&&modal&&!modal.classList.contains('hidden'))closeTool();
+ if(p!=='lights'&&typeof lightAnimTimer!=='undefined'&&lightAnimTimer){clearInterval(lightAnimTimer);lightAnimTimer=null;if($('lightAnim'))$('lightAnim').textContent='Запустить вращение'}
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ target.classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
+ if(p==='tools')renderToolList();
+ if(p==='study')renderStudy();
+ if(p==='english')renderPhrases();
+ if(p==='ship')loadVessel();
+ if(p==='arpa')setTimeout(()=>{try{drawRadar()}catch(e){console.error('ARPA render',e)}},60);
+ if(p==='azimuth')setTimeout(renderLog,30);
+ if(p==='lights')setTimeout(()=>{try{drawLights()}catch(e){const s=$('glState');if(s)s.textContent='ОШИБКА ОТРИСОВКИ';console.error('Lights render',e)}},80);
+ window.scrollTo(0,0);
+ return true;
+}
 const tools=[['compass','🧭','Компас и курсы','Гирокомпас / магнитный / истинный'],['cpa','🎯','CPA / TCPA','Предотвращение столкновений'],['eta','⏱️','ETA / скорость / расстояние','Расчёты перехода'],['setdrift','🌊','Снос и дрейф','Вектор течения'],['ukc','⚓','Запас под килём / просадка','Запас под килём'],['wind','💨','True wind','Относительный / истинный ветер'],['roll','〰️','Период бортовой качки','Оценка периода'],['anchor','⚓','Якорная вахта','Длина цепи и радиус'],['converter','⇄','Перевод единиц','Морские единицы'],['latdist','↕','Latitude distance','Расстояние между параллелями'],['londist','↔','Longitude distance','Отшествие на широте'],['gc','🌐','Большой круг','Расстояние и начальный курс'],['tide','🌙','Tide interpolation','Высота между полной и малой водой'],['dr','📍','Счисление пути','Место по курсу, скорости и времени'],['coord','🌐','Coordinate converter','Десятичные градусы в ГМС'],['trial','🎯','Пробный манёвр','Пробный курс и скорость своего судна'],['dew','🌡️','Точка росы','Приближение по формуле Магнуса'],['mob','🛟','Действия при MOB','Чек-лист немедленных действий'],['parallel','📡','Параллельное индексирование','Планирование параллельного индексирования'],['compassTable','🧭','Таблица девиации','Интерполяция по курсу'],['compassCompare','🧭','Сличение компасов','Гирокомпас / магнитный / основной'],['visibility','🌅','Дальность видимости','Дип горизонта и огней'],['bearing','📐','Перевод румбов','Четвертной ↔ круговой'],['tideWindow','🌊','Окно по приливу','Планирование прохода'],['wheelOver','↪️','Точка начала поворота','Расчёт точки начала поворота'],['airDraft','🌉','Габарит над водой','Надводный габарит / проход под мостом'],['windLoad','💨','Ветровая нагрузка','Оценка боковой силы'],['sextant','☀️','Секстант: поправки','Индексная ошибка / наклон / высота'],['astroCompass','🌌','Астрономическая поправка компаса','Азимут светила • ошибка гирокомпаса'],['blind','👁️','Слепая зона','Дальность до горизонта по высоте'],['anchorWatch','⚓','Якорная стоянка','Радиус циркуляции и контроль'],['logbook','📓','Журнал навигации','Локальная запись наблюдений']];
 let activeToolIds=null;
 function showToolCategory(category){
@@ -234,7 +252,17 @@ function validateToolInputs(id){
  if(id==='astroCompass'){for(const [k,lo,hi] of [['astroLatD',0,90],['astroLatM',0,59.999999],['astroLonD',0,180],['astroLonM',0,59.999999]]){const e=$(k),n=Number(e.value);if(!e.value.trim()||!Number.isFinite(n)||n<lo||n>hi){out('Ошибка','Проверь координаты: минуты меньше 60, широта до 90°, долгота до 180°.');e.focus();return false}}if((v('astroLatD')===90&&v('astroLatM')!==0)||(v('astroLonD')===180&&v('astroLonM')!==0)){out('Ошибка','На 90° широты и 180° долготы минуты должны быть равны нулю.');return false}}
  return true;
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('toolModal')&&!$('toolModal').classList.contains('hidden'))closeTool()});
+function handleAndroidBack(){
+ const modal=$('toolModal');
+ if(modal&&!modal.classList.contains('hidden')){closeTool();return true}
+ const reader=$('studyPanel');
+ if(reader&&reader.classList.contains('study-reader')){renderStudy();return true}
+ const active=document.querySelector('.page.active');
+ if(active&&active.id!=='home'){go('home');return true}
+ return false;
+}
+window.handleAndroidBack=handleAndroidBack;
+document.addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='Backspace')&&handleAndroidBack()){e.preventDefault();e.stopPropagation()}});
 
 function out(main,sub){const target=$('toolResult');if(!target)return;target.innerHTML=`<div class="result"><div class="muted small">РЕЗУЛЬТАТ</div><strong>${main}</strong><div class="small muted">${sub||''}</div></div>`;target.scrollIntoView({behavior:'smooth',block:'nearest'})}
 function baseCalc(id){
@@ -412,8 +440,9 @@ const topics=[
 ];
 function renderStudy(){
  const list=$('studyList'),panel=$('studyPanel');
- if(!list||!panel)return;
+ if(!list||!panel||!Array.isArray(topics))return;
  list.innerHTML=topics.map((t,i)=>`<button type="button" class="listitem study-topic" onclick="showTopic(${i})"><b>${t[0]}　›</b><small>Открыть учебный материал</small></button>`).join('');
+ list.classList.remove('hidden');
  panel.classList.add('hidden');panel.classList.remove('study-reader');panel.innerHTML='';
 }
 function showTopic(i){
