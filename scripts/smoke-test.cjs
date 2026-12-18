@@ -26,7 +26,7 @@ close(m.bearing(350,20),10);close(m.bearing(90,270),0);
 close(m.distanceNm(0,0,0,0),0);
 close(m.distanceNm(0,0,0,1),60.04,0.03);
 close(m.distanceNm(0,179,0,-179),120.08,0.05);
-close(m.distanceNm(0,0,0,180),10800,0.1);
+close(m.distanceNm(0,0,0,180),10807.3,0.1);
 assert.strictEqual(m.duration(60,10),360);
 assert.strictEqual(m.duration(0.01,12),0);
 assert.throws(()=>m.distanceNm(91,0,0,0),/coordinates/);
