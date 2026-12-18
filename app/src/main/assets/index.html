@@ -2,46 +2,56 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071827"><title>NAV OFFICER PRO</title>
+<meta name="theme-color" content="#111317"><title>NAVV</title>
 <style>
-:root{color-scheme:dark;--bg:#061522;--panel:#0d2232;--panel2:#102b3e;--line:#244256;--text:#eef6fb;--muted:#9bb1c0;--blue:#3c9bc7;--gold:#d8b56a}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b2639 0,#061522 48%,#04101a 100%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-header{padding:calc(18px + env(safe-area-inset-top)) 20px 18px;border-bottom:1px solid var(--line);background:#071827eF}
-.brand{font-size:12px;letter-spacing:2.8px;color:var(--gold);font-weight:800}.title{font-size:25px;font-weight:800;margin-top:7px}.subtitle{color:var(--muted);font-size:13px;margin-top:4px}
-main{padding:22px 18px 110px;max-width:720px;margin:auto}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--blue);font-weight:800;margin:18px 2px 10px}
-.welcome{padding:20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,#12334a,#0b2030);box-shadow:0 14px 35px #0004}
-.welcome h1{font-size:21px;margin:0 0 8px}.welcome p{color:var(--muted);font-size:14px;line-height:1.55;margin:0}
-.status{display:flex;align-items:center;gap:9px;color:#9ed9bd;font-size:12px;margin-top:17px}.dot{width:8px;height:8px;border-radius:50%;background:#59c995;box-shadow:0 0 12px #59c995}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.tile{min-height:112px;text-align:left;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--text)}.tile:active{background:var(--panel2)}.tile .symbol{font-size:22px}.tile strong{display:block;margin-top:10px;font-size:14px}.tile small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
-footer{position:fixed;bottom:0;left:0;right:0;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:#061522f2;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:11px}
-#page{display:none}#page.active{display:block}.back{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:11px 15px;margin-bottom:18px}.empty{padding:24px 18px;border:1px dashed #416078;border-radius:16px;text-align:center;color:var(--muted);line-height:1.6}.empty b{display:block;color:var(--text);margin-bottom:6px}
+:root{color-scheme:dark;--bg:#111317;--surface:#1b1e24;--surface2:#242830;--line:#343943;--text:#f4f2ed;--muted:#a5a39c;--gold:#d6b66e;--gold2:#9d8044;--green:#77c6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#34302a 0,#17191e 40%,var(--bg) 75%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:calc(20px + env(safe-area-inset-top)) 20px 17px;border-bottom:1px solid var(--line);background:#111317eF;position:sticky;top:0;z-index:3}
+.brand{font-size:11px;letter-spacing:4px;color:var(--gold);font-weight:800}.title{font-size:30px;font-weight:850;letter-spacing:1.5px;margin-top:5px}.subtitle{color:var(--muted);font-size:12px;margin-top:2px}
+main{padding:20px 17px 100px;max-width:760px;margin:auto}.hero{padding:20px;border:1px solid #51452f;border-radius:19px;background:linear-gradient(135deg,#302a20,#1b1e24 72%);box-shadow:0 16px 38px #0005}.hero h1{font-size:19px;margin:0 0 8px}.hero p{font-size:13px;color:#c2bdb1;line-height:1.55;margin:0}.status{display:flex;align-items:center;gap:8px;color:var(--green);font-size:11px;letter-spacing:.6px;margin-top:15px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px #77c6a0}
+.eyebrow{font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:800;margin:23px 2px 11px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{min-height:106px;text-align:left;padding:15px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#20242b,#191c22);color:var(--text)}.tile:active{background:#303039}.symbol{font-size:21px;color:var(--gold)}.tile strong{display:block;margin-top:10px;font-size:13px}.tile small{display:block;color:var(--muted);font-size:10px;margin-top:4px;line-height:1.35}
+#page{display:none}#page.active{display:block}.back,.action{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:11px 15px;margin-bottom:18px}.page-title{font-size:22px;margin:0 0 7px}.page-desc{font-size:13px;color:var(--muted);line-height:1.6}.panel{padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--surface);margin-top:14px}.panel h3{font-size:13px;margin:0 0 7px;color:var(--gold)}.panel p{font-size:12px;color:var(--muted);line-height:1.55;margin:0}.lang-row{display:flex;gap:9px;margin-top:14px}.lang-row button{flex:1;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--text)}.lang-row button.selected{border-color:var(--gold);color:var(--gold)}
+footer{position:fixed;bottom:0;left:0;right:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#111317f5;border-top:1px solid var(--line);text-align:center;color:#77766f;font-size:10px;letter-spacing:1px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
-<header><div class="brand">NAVIGATION • KNOWLEDGE • TRAINING</div><div class="title">NAV OFFICER PRO</div><div class="subtitle">Профессиональный помощник судоводителя</div></header>
+<header><div class="brand">MARITIME OFFICER TOOLKIT</div><div class="title">NAVV</div><div class="subtitle" id="headerSub">Профессиональная офлайн-платформа для танкерного флота</div></header>
 <main>
-<section id="home" class="active">
-<div class="welcome"><h1>Чистая основа проекта</h1><p>Мы начинаем разработку заново. Здесь пока нет старых калькуляторов, теории и симуляторов — только проверенная оболочка, на которую будем постепенно устанавливать новые модули.</p><div class="status"><span class="dot"></span>Офлайн-оболочка активна</div></div>
-<div class="eyebrow">РАЗДЕЛЫ ПРОЕКТА</div>
+<section id="home">
+<div class="hero"><h1 id="heroTitle">Рабочее пространство палубного офицера</h1><p id="heroText">Навигация, танкерные операции, безопасность и обучение — в одном приложении. Данные и инструменты будут доступны без подключения к интернету.</p><div class="status"><span class="dot"></span><span id="offlineText">АВТОНОМНЫЙ РЕЖИМ · ИНТЕРНЕТ НЕ ТРЕБУЕТСЯ</span></div></div>
+<div class="eyebrow" id="sectionsLabel">РАЗДЕЛЫ NAVV</div>
 <div class="grid">
-<button class="tile" onclick="openPage('navigation')"><span class="symbol">🧭</span><strong>Навигация</strong><small>Модуль будет добавлен отдельно</small></button>
-<button class="tile" onclick="openPage('calculations')"><span class="symbol">⚓</span><strong>Расчёты</strong><small>Модуль будет добавлен отдельно</small></button>
-<button class="tile" onclick="openPage('lights')"><span class="symbol">🚢</span><strong>Судовые огни</strong><small>Модуль будет добавлен отдельно</small></button>
-<button class="tile" onclick="openPage('training')"><span class="symbol">📘</span><strong>Обучение</strong><small>Модуль будет добавлен отдельно</small></button>
-<button class="tile" onclick="openPage('arpa')"><span class="symbol">📡</span><strong>ARPA тренажёр</strong><small>Модуль будет добавлен отдельно</small></button>
-<button class="tile" onclick="openPage('settings')"><span class="symbol">⚙️</span><strong>Настройки</strong><small>Базовые параметры приложения</small></button>
-</div></section>
-<section id="page"><button class="back" onclick="goHome()">← Назад</button><div class="eyebrow" id="pageLabel">РАЗДЕЛ</div><div class="empty"><b id="pageTitle">Модуль пока не установлен</b><span id="pageDescription">Этот раздел будет разработан и протестирован отдельно, после чего появится в приложении.</span></div></section>
+<button class="tile" onclick="openPage('navigation')"><span class="symbol">⌖</span><strong data-ru="Навигация" data-en="Navigation">Навигация</strong><small data-ru="Прокладка и навигационные задачи" data-en="Passage planning and navigation">Прокладка и навигационные задачи</small></button>
+<button class="tile" onclick="openPage('tanker')"><span class="symbol">⚓</span><strong data-ru="Танкерные операции" data-en="Tanker operations">Танкерные операции</strong><small data-ru="Груз, балласт, системы и процедуры" data-en="Cargo, ballast, systems and procedures">Груз, балласт, системы и процедуры</small></button>
+<button class="tile" onclick="openPage('colreg')"><span class="symbol">◈</span><strong>COLREG</strong><small data-ru="МППСС-72 и судовые огни" data-en="Collision regulations and lights">МППСС-72 и судовые огни</small></button>
+<button class="tile" onclick="openPage('gmdss')"><span class="symbol">⌁</span><strong>GMDSS</strong><small data-ru="Морская связь и процедуры" data-en="Maritime communications">Морская связь и процедуры</small></button>
+<button class="tile" onclick="openPage('safety')"><span class="symbol">◇</span><strong data-ru="Безопасность" data-en="Safety">Безопасность</strong><small data-ru="Аварийные действия и чек-листы" data-en="Emergency actions and checklists">Аварийные действия и чек-листы</small></button>
+<button class="tile" onclick="openPage('training')"><span class="symbol">▤</span><strong data-ru="Обучение" data-en="Training">Обучение</strong><small data-ru="Теория, практика и тесты" data-en="Theory, practice and tests">Теория, практика и тесты</small></button>
+<button class="tile" onclick="openPage('library')"><span class="symbol">▥</span><strong data-ru="Справочник" data-en="Reference library">Справочник</strong><small data-ru="Морские термины и материалы" data-en="Maritime terms and materials">Морские термины и материалы</small></button>
+<button class="tile" onclick="openPage('settings')"><span class="symbol">⚙</span><strong data-ru="Настройки" data-en="Settings">Настройки</strong><small data-ru="Язык и параметры приложения" data-en="Language and app preferences">Язык и параметры приложения</small></button>
+</div>
+</section>
+<section id="page"><button class="back" onclick="goHome()" id="backBtn">← Назад</button><h1 class="page-title" id="pageTitle"></h1><p class="page-desc" id="pageDesc"></p><div id="pageBody"></div></section>
 </main>
-<footer>NAV OFFICER PRO · OFFLINE FIRST · BUILD 8.0.0</footer>
+<footer>NAVV · BLACK EDITION · OFFLINE</footer>
 <script>
 (function(){
- const pages={navigation:['НАВИГАЦИЯ','Навигационные инструменты будут добавлены отдельным проверенным этапом.'],calculations:['РАСЧЁТЫ','Каждый расчёт получит отдельный экран, проверенные формулы и контрольные примеры.'],lights:['СУДОВЫЕ ОГНИ','3D-модель будет создана отдельно с управлением касанием и проверкой секторов.'],training:['ОБУЧЕНИЕ','Теория, поиск и тесты будут работать полностью офлайн.'],arpa:['ARPA ТРЕНАЖЁР','Радарный тренажёр будет самостоятельным модулем.'],settings:['НАСТРОЙКИ','Базовые настройки приложения.']};
- const home=document.getElementById('home'),page=document.getElementById('page');
- window.openPage=function(id){if(!pages[id])return false;document.getElementById('pageLabel').textContent=pages[id][0];document.getElementById('pageTitle').textContent=pages[id][0];document.getElementById('pageDescription').textContent=pages[id][1];home.classList.remove('active');page.classList.add('active');return true};
- window.goHome=function(){page.classList.remove('active');home.classList.add('active');return true};
- window.handleAndroidBack=function(){if(page.classList.contains('active'))return window.goHome();return false};
+ const dict={
+ ru:{header:'Профессиональная офлайн-платформа для танкерного флота',hero:'Рабочее пространство палубного офицера',heroText:'Навигация, танкерные операции, безопасность и обучение — в одном приложении. Данные и инструменты будут доступны без подключения к интернету.',offline:'АВТОНОМНЫЙ РЕЖИМ · ИНТЕРНЕТ НЕ ТРЕБУЕТСЯ',sections:'РАЗДЕЛЫ NAVV',back:'← Назад',settings:'Настройки',language:'Язык приложения',ru:'Русский',en:'English',saved:'Выбор языка сохраняется на устройстве.',planned:'Этот раздел включён в структуру NAVV. Его инструменты будут добавляться поэтапно и проверяться до включения.',nav:'Навигация',tanker:'Танкерные операции',colreg:'COLREG / МППСС-72',gmdss:'GMDSS и связь',safety:'Безопасность',training:'Обучение',library:'Справочник'},
+ en:{header:'Professional offline platform for tanker fleet',hero:'Deck officer workspace',heroText:'Navigation, tanker operations, safety and training in one application. Data and tools will be available without an internet connection.',offline:'OFFLINE MODE · NO INTERNET REQUIRED',sections:'NAVV MODULES',back:'← Back',settings:'Settings',language:'Application language',ru:'Русский',en:'English',saved:'Language preference is saved on this device.',planned:'This section is part of the NAVV structure. Its tools will be added step by step and tested before release.',nav:'Navigation',tanker:'Tanker operations',colreg:'COLREG',gmdss:'GMDSS & communications',safety:'Safety',training:'Training',library:'Reference library'}
+ };
+ const pages={navigation:['nav','Navigation module','Прокладка, курсы, пеленги, поправки, приливы и астрономия.'],tanker:['tanker','Tanker operations','Грузовые системы, loading/discharging, ballast, inert gas, tank cleaning и cargo calculations.'],colreg:['colreg','COLREG','Правила расхождения, огни, знаки и звуковые сигналы.'],gmdss:['gmdss','GMDSS','Морская связь, оборудование, форматы сообщений и процедуры бедствия.'],safety:['safety','Safety','Работа с опасными грузами, enclosed space entry, permits и аварийные действия.'],training:['training','Training','Теория, практические задания, контрольные вопросы и экзаменационные тесты.'],library:['library','Reference library','Морская терминология, сокращения, таблицы и справочные материалы.']};
+ let lang='ru';try{lang=localStorage.getItem('navv-language')==='en'?'en':'ru'}catch(e){}
+ const $=id=>document.getElementById(id);
+ function applyLanguage(){const d=dict[lang];document.documentElement.lang=lang;$('headerSub').textContent=d.header;$('heroTitle').textContent=d.hero;$('heroText').textContent=d.heroText;$('offlineText').textContent=d.offline;$('sectionsLabel').textContent=d.sections;$('backBtn').textContent=d.back;document.querySelectorAll('[data-ru]').forEach(el=>el.textContent=el.dataset[lang]);}
+ function showSettings(){const d=dict[lang];$('pageBody').innerHTML='<div class="panel"><h3>'+d.language+'</h3><div class="lang-row"><button id="langRu" class="'+(lang==='ru'?'selected':'')+'">Русский</button><button id="langEn" class="'+(lang==='en'?'selected':'')+'">English</button></div><p style="margin-top:12px">'+d.saved+'</p></div>';$('langRu').onclick=()=>setLanguage('ru');$('langEn').onclick=()=>setLanguage('en');}
+ function setLanguage(value){lang=value;try{localStorage.setItem('navv-language',lang)}catch(e){}applyLanguage();showSettings();$('pageTitle').textContent=dict[lang].settings;}
+ window.openPage=function(id){const d=dict[lang];if(id==='settings'){$('pageTitle').textContent=d.settings;$('pageDesc').textContent='';showSettings()}else{const p=pages[id];if(!p)return false;$('pageTitle').textContent=d[p[0]];$('pageDesc').textContent=lang==='ru'?p[2]:d.planned;$('pageBody').innerHTML='<div class="panel"><h3>'+d[p[0]]+'</h3><p>'+d.planned+'</p></div>';} $('home').style.display='none';$('page').classList.add('active');return true;};
+ window.goHome=function(){$('page').classList.remove('active');$('home').style.display='block';return true;};
+ window.handleAndroidBack=function(){if($('page').classList.contains('active'))return window.goHome();return false;};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Backspace'){if(window.handleAndroidBack())e.preventDefault()}});
+ applyLanguage();
 })();
 </script>
 </body></html>
