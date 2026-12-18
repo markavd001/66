@@ -29,6 +29,6 @@ close(m.distanceNm(0,179,0,-179),120.08,0.05);
 close(m.distanceNm(0,0,0,180),10800,0.1);
 assert.strictEqual(m.duration(60,10),360);
 assert.strictEqual(m.duration(0.01,12),0);
-assert.throws(()=>m.distanceNm(91,0,0,0),RangeError);
-assert.throws(()=>m.duration(10,0),RangeError);
+assert.throws(()=>m.distanceNm(91,0,0,0),/coordinates/);
+assert.throws(()=>m.duration(10,0),/speed/);
 console.log('NAVV foundation and navigation calculation tests passed');
