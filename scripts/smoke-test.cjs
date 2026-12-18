@@ -31,4 +31,17 @@ assert.strictEqual(m.duration(60,10),360);
 assert.strictEqual(m.duration(0.01,12),0);
 assert.throws(()=>m.distanceNm(91,0,0,0),/coordinates/);
 assert.throws(()=>m.duration(10,0),/speed/);
-console.log('NAVV foundation and navigation calculation tests passed');
+// Exercise the actual UI handlers, including blank-input rejection.
+nodes.navC.value='350';nodes.navDev.value='5';nodes.navVar.value='-3';
+nodes.navCompassCalc.onclick();
+assert(nodes.navCompassOut.innerHTML.includes('355.0°')&&nodes.navCompassOut.innerHTML.includes('352.0°'),'compass UI output incorrect');
+nodes.navCourse.value='350';nodes.navRel.value='20';
+nodes.navBearingCalc.onclick();
+assert(nodes.navBearingOut.innerHTML.includes('10.0°'),'bearing UI output incorrect');
+nodes.navLat1.value='';nodes.navLon1.value='0';nodes.navLat2.value='0';nodes.navLon2.value='1';nodes.navSpeed.value='10';
+nodes.navVoyageCalc.onclick();
+assert(nodes.navVoyageOut.innerHTML.includes('Введите корректные числа'),'blank coordinate was accepted');
+nodes.navLat1.value='0';
+nodes.navVoyageCalc.onclick();
+assert(nodes.navVoyageOut.innerHTML.includes('60.04 NM')&&nodes.navVoyageOut.innerHTML.includes('6 h 0 min'),'voyage UI output incorrect');
+console.log('NAVV foundation, navigation math and UI regression tests passed');
