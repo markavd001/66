@@ -3,7 +3,7 @@ const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
 assert(html.includes('<title>NAVV</title>'),'NAVV title missing');
 assert(html.includes('OFFLINE'),'offline mode missing');
 for(const id of ['home','page','navigation','tanker','colreg','gmdss','safety','training','library','settings'])assert(html.includes(id),'missing '+id);
-const script=[...html.matchAll(/<script[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(x=>x[1]).join('\\n');
+const script=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).join('\n');
 const nodes={};
 function makeNode(id){return nodes[id]||(nodes[id]={id,value:'',textContent:'',innerHTML:'',style:{display:'block'},onclick:null,classList:{active:false,add(){this.active=true},remove(){this.active=false},contains(){return this.active}}});}
 const handlers={};
