@@ -47,7 +47,59 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:10px 16px calc(10px + env(
  function applyLanguage(){const d=dict[lang];document.documentElement.lang=lang;$('headerSub').textContent=d.header;$('heroTitle').textContent=d.hero;$('heroText').textContent=d.heroText;$('offlineText').textContent=d.offline;$('sectionsLabel').textContent=d.sections;$('backBtn').textContent=d.back;document.querySelectorAll('[data-ru]').forEach(el=>el.textContent=el.dataset[lang]);}
  function showSettings(){const d=dict[lang];$('pageBody').innerHTML='<div class="panel"><h3>'+d.language+'</h3><div class="lang-row"><button id="langRu" class="'+(lang==='ru'?'selected':'')+'">Русский</button><button id="langEn" class="'+(lang==='en'?'selected':'')+'">English</button></div><p style="margin-top:12px">'+d.saved+'</p></div>';$('langRu').onclick=()=>setLanguage('ru');$('langEn').onclick=()=>setLanguage('en');}
  function setLanguage(value){lang=value;try{localStorage.setItem('navv-language',lang)}catch(e){}applyLanguage();showSettings();$('pageTitle').textContent=dict[lang].settings;}
- window.openPage=function(id){const d=dict[lang];if(id==='settings'){$('pageTitle').textContent=d.settings;$('pageDesc').textContent='';showSettings()}else{const p=pages[id];if(!p)return false;$('pageTitle').textContent=d[p[0]];$('pageDesc').textContent=lang==='ru'?p[2]:d.planned;$('pageBody').innerHTML='<div class="panel"><h3>'+d[p[0]]+'</h3><p>'+d.planned+'</p></div>';} $('home').style.display='none';$('page').classList.add('active');return true;};
+
+ function renderNavigation(){
+  const en=lang==='en';
+  const t=en?{
+   intro:'Offline navigation calculators · angles in degrees · distances in nautical miles',
+   compass:'COMPASS COURSE CONVERSION',c:'Compass course (C)',dev:'Deviation (E + / W −)',var:'Variation (E + / W −)',true:'True course (T)',mag:'Magnetic course (M)',calc:'CALCULATE',
+   bearing:'BEARING / RELATIVE BEARING',course:'True course (°)',rel:'Relative bearing (°)',bearingTrue:'True bearing (°)',relOut:'Relative bearing (°)',
+   voyage:'DISTANCE & ETA',lat1:'Departure latitude (decimal °)',lon1:'Departure longitude (decimal °)',lat2:'Arrival latitude (decimal °)',lon2:'Arrival longitude (decimal °)',speed:'Speed (kn)',dist:'Great-circle distance',eta:'Estimated passage time',
+   note:'East values are positive, west values are negative. Check sign conventions and entered data before using results operationally.',
+   invalid:'Enter valid numeric values. Latitude must be within ±90°, longitude within ±180°, and speed must be greater than zero.',
+   result:'RESULT'
+  }:{
+   intro:'Навигационные калькуляторы офлайн · углы в градусах · расстояния в морских милях',
+   compass:'ПЕРЕВОД КОМПАСНОГО КУРСА',c:'Компасный курс (К)',dev:'Девиация (В + / З −)',var:'Магнитное склонение (В + / З −)',true:'Истинный курс (И)',mag:'Магнитный курс (М)',calc:'РАССЧИТАТЬ',
+   bearing:'ПЕЛЕНГ / КУРСОВОЙ УГОЛ',course:'Истинный курс (°)',rel:'Курсовой угол (°)',bearingTrue:'Истинный пеленг (°)',relOut:'Курсовой угол (°)',
+   voyage:'РАССТОЯНИЕ И ETA',lat1:'Широта пункта отхода (десятичные °)',lon1:'Долгота пункта отхода (десятичные °)',lat2:'Широта пункта прихода (десятичные °)',lon2:'Долгота пункта прихода (десятичные °)',speed:'Скорость (уз)',dist:'Расстояние по ортодромии',eta:'Расчётное время в пути',
+   note:'Восточные значения вводятся со знаком плюс, западные — со знаком минус. Перед практическим применением проверяйте исходные данные и знаки поправок.',
+   invalid:'Введите корректные числа. Широта: ±90°, долгота: ±180°, скорость должна быть больше нуля.',
+   result:'РЕЗУЛЬТАТ'
+  };
+  const field=(id,label,val='0',step='any')=>'<label style="display:block;color:var(--muted);font-size:11px;margin:12px 0 5px">'+label+'</label><input id="'+id+'" type="number" step="'+step+'" value="'+val+'" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#111419;color:var(--text);font-size:16px">';
+  const panel=(title,body)=>'<div class="panel"><h3>'+title+'</h3>'+body+'</div>';
+  $('pageBody').innerHTML='<p class="page-desc">'+t.intro+'</p>'+
+   panel(t.compass,field('navC',t.c,'0')+field('navDev',t.dev,'0')+field('navVar',t.var,'0')+'<button class="action" id="navCompassCalc">'+t.calc+'</button><div id="navCompassOut" aria-live="polite"></div>')+
+   panel(t.bearing,field('navCourse',t.course,'0')+field('navRel',t.rel,'0')+'<button class="action" id="navBearingCalc">'+t.calc+'</button><div id="navBearingOut" aria-live="polite"></div>')+
+   panel(t.voyage,field('navLat1',t.lat1,'0')+field('navLon1',t.lon1,'0')+field('navLat2',t.lat2,'0')+field('navLon2',t.lon2,'0')+field('navSpeed',t.speed,'12')+'<button class="action" id="navVoyageCalc">'+t.calc+'</button><div id="navVoyageOut" aria-live="polite"></div>')+
+   '<div class="panel"><p>'+t.note+'</p></div>';
+  const norm=x=>((x%360)+360)%360;
+  const num=id=>Number($(id).value);
+  const show=(id,s)=>{$(id).innerHTML='<div style="margin-top:12px;padding:12px;border:1px solid var(--gold2);border-radius:10px;color:var(--gold);font-weight:700">'+s+'</div>'};
+  const fmt=x=>norm(x).toFixed(1)+'°';
+  $('navCompassCalc').onclick=()=>{
+   const c=num('navC'),d=num('navDev'),v=num('navVar');
+   if(![c,d,v].every(Number.isFinite)){show('navCompassOut',t.invalid);return}
+   const m=c+d, tr=m+v;
+   show('navCompassOut',t.result+'<br>'+t.mag+': '+fmt(m)+'<br>'+t.true+': '+fmt(tr)+'<br>'+t.c+': '+fmt(c));
+  };
+  $('navBearingCalc').onclick=()=>{
+   const c=num('navCourse'),r=num('navRel');
+   if(![c,r].every(Number.isFinite)){show('navBearingOut',t.invalid);return}
+   show('navBearingOut',t.result+'<br>'+t.bearingTrue+': '+fmt(c+r)+'<br>'+t.relOut+': '+fmt(r));
+  };
+  $('navVoyageCalc').onclick=()=>{
+   const a=num('navLat1'),o=num('navLon1'),b=num('navLat2'),p=num('navLon2'),s=num('navSpeed');
+   if(![a,o,b,p,s].every(Number.isFinite)||Math.abs(a)>90||Math.abs(b)>90||Math.abs(o)>180||Math.abs(p)>180||s<=0){show('navVoyageOut',t.invalid);return}
+   const rad=x=>x*Math.PI/180,dl=rad(b-a),dn=rad(p-o);
+   const q=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(b))*Math.sin(dn/2)**2;
+   const nm=2* Math.asin(Math.min(1,Math.sqrt(q)))*6371.0088/1.852;
+   const hours=nm/s,hh=Math.floor(hours),mm=Math.round((hours-hh)*60);
+   show('navVoyageOut',t.result+'<br>'+t.dist+': '+nm.toFixed(2)+' NM<br>'+t.eta+': '+hh+' h '+mm+' min');
+  };
+ }
+ window.openPage=function(id){const d=dict[lang];if(id==='settings'){$('pageTitle').textContent=d.settings;$('pageDesc').textContent='';showSettings()}else{const p=pages[id];if(!p)return false;$('pageTitle').textContent=d[p[0]];$('pageDesc').textContent=lang==='ru'?p[2]:d.planned;if(id==='navigation'){renderNavigation();$('pageDesc').textContent='';}else{$('pageBody').innerHTML='<div class="panel"><h3>'+d[p[0]]+'</h3><p>'+d.planned+'</p></div>';}} $('home').style.display='none';$('page').classList.add('active');return true;};
  window.goHome=function(){$('page').classList.remove('active');$('home').style.display='block';return true;};
  window.handleAndroidBack=function(){if($('page').classList.contains('active'))return window.goHome();return false;};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Backspace'){if(window.handleAndroidBack())e.preventDefault()}});
