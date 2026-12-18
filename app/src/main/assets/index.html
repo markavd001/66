@@ -53,49 +53,59 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:10px 16px calc(10px + env(
   const t=en?{
    intro:'Offline navigation calculators · angles in degrees · distances in nautical miles',
    compass:'COMPASS COURSE CONVERSION',c:'Compass course (C)',dev:'Deviation (E + / W −)',var:'Variation (E + / W −)',true:'True course (T)',mag:'Magnetic course (M)',calc:'CALCULATE',
-   bearing:'BEARING / RELATIVE BEARING',course:'True course (°)',rel:'Relative bearing (°)',bearingTrue:'True bearing (°)',relOut:'Relative bearing (°)',
-   voyage:'DISTANCE & ETA',lat1:'Departure latitude (decimal °)',lon1:'Departure longitude (decimal °)',lat2:'Arrival latitude (decimal °)',lon2:'Arrival longitude (decimal °)',speed:'Speed (kn)',dist:'Great-circle distance',eta:'Estimated passage time',
-   note:'East values are positive, west values are negative. Check sign conventions and entered data before using results operationally.',
+   bearing:'BEARING / RELATIVE BEARING',course:'True course (°)',rel:'Relative bearing from bow, clockwise (0–360°)',bearingTrue:'True bearing (°)',relOut:'Relative bearing (°)',
+   voyage:'DISTANCE & ETA',lat1:'Departure latitude (decimal °)',lon1:'Departure longitude (decimal °)',lat2:'Arrival latitude (decimal °)',lon2:'Arrival longitude (decimal °)',speed:'Speed (kn)',dist:'Spherical great-circle distance (estimate)',eta:'Estimated duration (not arrival time)',
+   note:'East values are positive, west values are negative. Relative bearing is measured clockwise from the bow (0–360°). Distance uses a spherical Earth approximation, not an ellipsoidal WGS‑84 solution. Duration is not an ETA timestamp. Verify all inputs and corrections before operational use.',
    invalid:'Enter valid numeric values. Latitude must be within ±90°, longitude within ±180°, and speed must be greater than zero.',
    result:'RESULT'
   }:{
    intro:'Навигационные калькуляторы офлайн · углы в градусах · расстояния в морских милях',
    compass:'ПЕРЕВОД КОМПАСНОГО КУРСА',c:'Компасный курс (К)',dev:'Девиация (В + / З −)',var:'Магнитное склонение (В + / З −)',true:'Истинный курс (И)',mag:'Магнитный курс (М)',calc:'РАССЧИТАТЬ',
-   bearing:'ПЕЛЕНГ / КУРСОВОЙ УГОЛ',course:'Истинный курс (°)',rel:'Курсовой угол (°)',bearingTrue:'Истинный пеленг (°)',relOut:'Курсовой угол (°)',
-   voyage:'РАССТОЯНИЕ И ETA',lat1:'Широта пункта отхода (десятичные °)',lon1:'Долгота пункта отхода (десятичные °)',lat2:'Широта пункта прихода (десятичные °)',lon2:'Долгота пункта прихода (десятичные °)',speed:'Скорость (уз)',dist:'Расстояние по ортодромии',eta:'Расчётное время в пути',
-   note:'Восточные значения вводятся со знаком плюс, западные — со знаком минус. Перед практическим применением проверяйте исходные данные и знаки поправок.',
+   bearing:'ПЕЛЕНГ / КУРСОВОЙ УГОЛ',course:'Истинный курс (°)',rel:'Курсовой угол от носа по часовой стрелке (0–360°)',bearingTrue:'Истинный пеленг (°)',relOut:'Курсовой угол (°)',
+   voyage:'РАССТОЯНИЕ И ETA',lat1:'Широта пункта отхода (десятичные °)',lon1:'Долгота пункта отхода (десятичные °)',lat2:'Широта пункта прихода (десятичные °)',lon2:'Долгота пункта прихода (десятичные °)',speed:'Скорость (уз)',dist:'Ортодромическое расстояние (сферическая модель)',eta:'Расчётная продолжительность перехода',
+   note:'Восточные значения вводятся со знаком плюс, западные — со знаком минус. Курсовой угол отсчитывается от носа по часовой стрелке: 0–360°. Расстояние рассчитывается по сферической модели Земли, а не по эллипсоиду WGS‑84. Показывается продолжительность, а не время прибытия. Проверяйте исходные данные и поправки перед практическим применением.',
    invalid:'Введите корректные числа. Широта: ±90°, долгота: ±180°, скорость должна быть больше нуля.',
    result:'РЕЗУЛЬТАТ'
   };
-  const field=(id,label,val='0',step='any')=>'<label style="display:block;color:var(--muted);font-size:11px;margin:12px 0 5px">'+label+'</label><input id="'+id+'" type="number" step="'+step+'" value="'+val+'" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#111419;color:var(--text);font-size:16px">';
+  const field=(id,label,val='',step='any')=>'<label style="display:block;color:var(--muted);font-size:11px;margin:12px 0 5px">'+label+'</label><input id="'+id+'" type="number" step="'+step+'" value="'+val+'" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#111419;color:var(--text);font-size:16px">';
   const panel=(title,body)=>'<div class="panel"><h3>'+title+'</h3>'+body+'</div>';
   $('pageBody').innerHTML='<p class="page-desc">'+t.intro+'</p>'+
    panel(t.compass,field('navC',t.c,'0')+field('navDev',t.dev,'0')+field('navVar',t.var,'0')+'<button class="action" id="navCompassCalc">'+t.calc+'</button><div id="navCompassOut" aria-live="polite"></div>')+
    panel(t.bearing,field('navCourse',t.course,'0')+field('navRel',t.rel,'0')+'<button class="action" id="navBearingCalc">'+t.calc+'</button><div id="navBearingOut" aria-live="polite"></div>')+
-   panel(t.voyage,field('navLat1',t.lat1,'0')+field('navLon1',t.lon1,'0')+field('navLat2',t.lat2,'0')+field('navLon2',t.lon2,'0')+field('navSpeed',t.speed,'12')+'<button class="action" id="navVoyageCalc">'+t.calc+'</button><div id="navVoyageOut" aria-live="polite"></div>')+
+   panel(t.voyage,field('navLat1',t.lat1,'')+field('navLon1',t.lon1,'')+field('navLat2',t.lat2,'')+field('navLon2',t.lon2,'')+field('navSpeed',t.speed,'12')+'<button class="action" id="navVoyageCalc">'+t.calc+'</button><div id="navVoyageOut" aria-live="polite"></div>')+
    '<div class="panel"><p>'+t.note+'</p></div>';
   const norm=x=>((x%360)+360)%360;
-  const num=id=>Number($(id).value);
+  const parse=id=>{const raw=$(id).value;if(raw===null||String(raw).trim()==='')return null;const n=Number(raw);return Number.isFinite(n)?n:null};
+  const math={
+   normalize:norm,
+   compass:(c,d,v)=>({magnetic:norm(c+d),true:norm(c+d+v)}),
+   bearing:(course,relative)=>norm(course+relative),
+   distanceNm:(lat1,lon1,lat2,lon2)=>{
+    if(![lat1,lon1,lat2,lon2].every(Number.isFinite)||Math.abs(lat1)>90||Math.abs(lat2)>90||Math.abs(lon1)>180||Math.abs(lon2)>180)throw new RangeError('coordinates');
+    const rad=x=>x*Math.PI/180,dl=rad(lat2-lat1),dn=rad(lon2-lon1);
+    const q=Math.max(0,Math.min(1,Math.sin(dl/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dn/2)**2));
+    return 2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q))*6371.0088/1.852;
+   },
+   duration:(nm,speed)=>{if(!Number.isFinite(nm)||!Number.isFinite(speed)||speed<=0)throw new RangeError('speed');return Math.round(nm/speed*60)}
+  };
+  window.NAVVMath=math;
   const show=(id,s)=>{$(id).innerHTML='<div style="margin-top:12px;padding:12px;border:1px solid var(--gold2);border-radius:10px;color:var(--gold);font-weight:700">'+s+'</div>'};
   const fmt=x=>norm(x).toFixed(1)+'°';
   $('navCompassCalc').onclick=()=>{
-   const c=num('navC'),d=num('navDev'),v=num('navVar');
-   if(![c,d,v].every(Number.isFinite)){show('navCompassOut',t.invalid);return}
-   const m=c+d, tr=m+v;
-   show('navCompassOut',t.result+'<br>'+t.mag+': '+fmt(m)+'<br>'+t.true+': '+fmt(tr)+'<br>'+t.c+': '+fmt(c));
+   const c=parse('navC'),d=parse('navDev'),v=parse('navVar');
+   if([c,d,v].some(x=>x===null)){show('navCompassOut',t.invalid);return}
+   const r=math.compass(c,d,v);
+   show('navCompassOut',t.result+'<br>'+t.mag+': '+fmt(r.magnetic)+'<br>'+t.true+': '+fmt(r.true)+'<br>'+t.c+': '+fmt(c));
   };
   $('navBearingCalc').onclick=()=>{
-   const c=num('navCourse'),r=num('navRel');
-   if(![c,r].every(Number.isFinite)){show('navBearingOut',t.invalid);return}
-   show('navBearingOut',t.result+'<br>'+t.bearingTrue+': '+fmt(c+r)+'<br>'+t.relOut+': '+fmt(r));
+   const c=parse('navCourse'),r=parse('navRel');
+   if(c===null||r===null||c<0||c>=360||r<0||r>=360){show('navBearingOut',t.invalid);return}
+   show('navBearingOut',t.result+'<br>'+t.bearingTrue+': '+fmt(math.bearing(c,r))+'<br>'+t.relOut+': '+fmt(r));
   };
   $('navVoyageCalc').onclick=()=>{
-   const a=num('navLat1'),o=num('navLon1'),b=num('navLat2'),p=num('navLon2'),s=num('navSpeed');
-   if(![a,o,b,p,s].every(Number.isFinite)||Math.abs(a)>90||Math.abs(b)>90||Math.abs(o)>180||Math.abs(p)>180||s<=0){show('navVoyageOut',t.invalid);return}
-   const rad=x=>x*Math.PI/180,dl=rad(b-a),dn=rad(p-o);
-   const q=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(b))*Math.sin(dn/2)**2;
-   const nm=2* Math.asin(Math.min(1,Math.sqrt(q)))*6371.0088/1.852;
-   const hours=nm/s,hh=Math.floor(hours),mm=Math.round((hours-hh)*60);
+   const a=parse('navLat1'),o=parse('navLon1'),b=parse('navLat2'),p=parse('navLon2'),s=parse('navSpeed');
+   if([a,o,b,p,s].some(x=>x===null)||Math.abs(a)>90||Math.abs(b)>90||Math.abs(o)>180||Math.abs(p)>180||s<=0){show('navVoyageOut',t.invalid);return}
+   const nm=math.distanceNm(a,o,b,p),total=math.duration(nm,s),hh=Math.floor(total/60),mm=total%60;
    show('navVoyageOut',t.result+'<br>'+t.dist+': '+nm.toFixed(2)+' NM<br>'+t.eta+': '+hh+' h '+mm+' min');
   };
  }
